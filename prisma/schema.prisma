@@ -1,0 +1,79 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model SecurityMetric {
+  id        Int      @id @default(autoincrement())
+  name      String
+  value     Float
+  category  String
+  provider  String
+  timestamp DateTime @default(now())
+
+  @@index([category])
+  @@index([provider])
+  @@index([timestamp])
+}
+
+model Dataset {
+  id          Int      @id @default(autoincrement())
+  name        String
+  description String
+  category    String
+  version     Int      @default(1)
+  rules       String
+  tags        String
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([status])
+}
+
+model Alert {
+  id          Int       @id @default(autoincrement())
+  title       String
+  description String
+  severity    String
+  source      String
+  status      String    @default("open")
+  resourceId  String?
+  provider    String
+  metadata    String?
+  createdAt   DateTime  @default(now())
+  resolvedAt  DateTime?
+
+  @@index([severity])
+  @@index([status])
+  @@index([provider])
+  @@index([createdAt])
+}
+
+model InfraNode {
+  id       Int     @id @default(autoincrement())
+  name     String
+  type     String
+  provider String
+  region   String
+  status   String  @default("healthy")
+  parentId Int?
+  metadata String?
+
+  @@index([type])
+  @@index([provider])
+}
+
+model Report {
+  id          Int      @id @default(autoincrement())
+  title       String
+  type        String
+  content     String
+  score       Int?
+  generatedAt DateTime @default(now())
+}
